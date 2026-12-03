@@ -1,6 +1,6 @@
-# EAG-Expo-Gravure
+# EAG-Expo-Carre-2026
 
-Site en ligne : https://didiervuillet.github.io/EAG-Expo-Gravure/
+Site en ligne : https://didiervuillet.github.io/EAG-Expo-Carre-2026/
 
 Cle API Flickr : configuree dans EAG-Expo.js
 userId : 201112550@N08
