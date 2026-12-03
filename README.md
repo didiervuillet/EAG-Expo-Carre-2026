@@ -1,6 +1,8 @@
 # EAG-Expo-Gravure
-Cle API Flickr : b000733577cbe9e78d6a4112a411960c
-Secret : ac1c8b52349c59ba
+
+Site en ligne : https://didiervuillet.github.io/EAG-Expo-Gravure/
+
+Cle API Flickr : configuree dans EAG-Expo.js
 userId : 201112550@N08
 
 

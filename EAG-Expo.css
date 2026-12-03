@@ -1,79 +1,298 @@
-h1{
-    color:chocolate;
+:root {
+    --ink: #201a16;
+    --paper: #f6f2ec;
+    --surface: #ffffff;
+    --accent: #a44a2a;
+    --line: #ddd3c7;
+    --muted: #71675f;
 }
-.header{
-	display:flex;
-	flex-direction: column;	
-	text-align: center;
-	img{
-		height: 500px;
-		width: 400px;;
-		border-color: chartreuse;
-		margin: 100px;
-		text-align: center;
-	}
-	}
 
-#container{
-button{
-		height: 50px;
-		width: 60px;;
-		border-color: chartreuse;
-		margin: 10px;
-		text-align: center;
-	}
-}
-.body{
-.main{
-	
-	flex-direction: column;	
-}
-}
-#listeartistes{
-	
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 2px;
-}
-.artiste{
-	border: 3px solid black;
-	background-color: rgb(226, 219, 219);
-	border-radius: 25px;
-	flex: 1;
-	margin: 4px;
-	text-align: center;
-}
-#photocontainer{
-	
-	padding-top: 1rem;;
-	width: fit-content;
-	flex: 1;
-	display: grid;
-	grid-template-columns: repeat(3, 40rem);
-	
-	
-}
-  .oeuvre{
-	
-	padding-top:3rem;
-	text-align: center;
-	h5{
-		margin-top:-1rem;	
-	}
-	h6{
-		margin-top:-20px;	
-	}
-  }
+* { box-sizing: border-box; }
 
-  .mediaImg{
-	border: 5px solid black;
-	height: 300px;
-	text-align: center;
-	margin-bottom: -1em;
-  }
-  
- 
+body {
+    margin: 0;
+    min-width: 320px;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
-  
-	
+button, input { font: inherit; }
+
+.header {
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    padding: 24px;
+    background: #1f1a17;
+}
+
+.header__poster {
+    width: min(420px, 78vw);
+    max-height: 520px;
+    object-fit: contain;
+}
+
+.main {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 24px 0 64px;
+}
+
+.view-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.view-switcher__button {
+    min-width: 120px;
+    min-height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.view-switcher__button.is-active {
+    border-color: var(--ink);
+    color: #fff;
+    background: var(--ink);
+}
+
+.view-switcher__button:focus-visible,
+.artiste:focus-visible,
+.oeuvre:focus-visible,
+dialog button:focus-visible,
+.search input:focus-visible {
+    outline: 3px solid #d69a2d;
+    outline-offset: 3px;
+}
+
+.search-wrap { margin-bottom: 20px; }
+
+.search {
+    display: block;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.search input {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 16px;
+    background: var(--surface);
+}
+
+.status {
+    min-height: 24px;
+    margin: 8px 0;
+    color: var(--muted);
+    text-align: center;
+}
+
+.liste-artistes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.artiste {
+    min-height: 72px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.artiste:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgb(50 38 28 / 8%);
+}
+
+.artiste h2 {
+    margin: 0;
+    padding: 20px 12px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px 18px;
+}
+
+.oeuvre {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    border: 0;
+    border-radius: 12px;
+    padding: 0;
+    color: var(--ink);
+    background: transparent;
+    text-align: left;
+    cursor: zoom-in;
+}
+
+.mediaImg {
+    width: 100%;
+    height: 280px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #e9e3da;
+    transition: transform 180ms ease;
+}
+
+.oeuvre:hover .mediaImg { transform: scale(1.015); }
+
+.oeuvre__artist {
+    margin: 12px 0 4px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+}
+
+.oeuvre h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.oeuvre__meta {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.lightbox {
+    width: min(1100px, calc(100vw - 32px));
+    max-width: none;
+    height: min(760px, calc(100vh - 32px));
+    max-height: none;
+    border: 0;
+    border-radius: 16px;
+    padding: 28px;
+    background: #171310;
+    color: #fff;
+}
+
+.lightbox::backdrop { background: rgb(10 8 7 / 82%); }
+
+.lightbox__content {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: center;
+    gap: 24px;
+}
+
+.lightbox__image {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.lightbox__details { align-self: end; padding-bottom: 40px; }
+.lightbox__details p { margin: 8px 0; color: #d8d0c7; }
+.lightbox__artist { text-transform: uppercase; letter-spacing: 0.08em; }
+.lightbox__title { margin: 4px 0 16px; font-size: 1.5rem; }
+
+.lightbox__close,
+.lightbox__nav {
+    position: absolute;
+    z-index: 2;
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 999px;
+    color: #fff;
+    background: rgb(23 19 16 / 78%);
+    cursor: pointer;
+}
+
+.lightbox__close {
+    top: 16px;
+    right: 16px;
+    min-height: 42px;
+    padding: 8px 14px;
+}
+
+.lightbox__nav {
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.lightbox__nav--previous { left: 16px; }
+.lightbox__nav--next { right: 16px; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .header {
+        min-height: 180px;
+        padding: 12px;
+    }
+
+    .header__poster { max-height: 260px; }
+    .main { width: min(100% - 24px, 1180px); padding-top: 16px; }
+    .view-switcher { position: sticky; top: 8px; z-index: 5; }
+    .liste-artistes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .artiste h2 { padding: 16px 8px; font-size: 0.92rem; }
+    .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
+    .mediaImg { height: 180px; }
+
+    .lightbox {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        padding: 62px 12px 16px;
+    }
+
+    .lightbox__content {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 8px;
+    }
+
+    .lightbox__details { align-self: auto; padding: 8px 40px 8px 8px; }
+    .lightbox__title { font-size: 1.15rem; }
+    .lightbox__nav { top: auto; bottom: 18px; transform: none; }
+    .lightbox__nav--previous { left: 12px; }
+    .lightbox__nav--next { right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+}
 

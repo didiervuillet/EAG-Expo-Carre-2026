@@ -1,29 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="EAG-Expo.css"  >
-	<script type="module" src="EAG-Expo.js"></script>
+    <meta name="theme-color" content="#1f1a17">
+    <title>Expo Gravure — Visite virtuelle</title>
+    <link rel="stylesheet" href="EAG-Expo.css">
+    <script type="module" src="EAG-Expo.js"></script>
 </head>
 <body>
-  <header class="header">
- 
-    <img src="EAG-Gravures-Affiche.jpeg" />
- 
-  </header>
-  <main class="main">
-    <section id="container"></section>
-    <section id="listeartistes"></section>
-    <section id="photocontainer"></section>
-   
-      
+    <header class="header">
+        <img class="header__poster" src="EAG-CARRE-2026-TITRE.jpeg" alt="« Carré signé au dos » — Exposition à l'atelier Gustave">
+    </header>
 
-   </main>
-  
-   
-  
+    <main class="main">
+        <nav class="view-switcher" aria-label="Navigation principale">
+            <button class="view-switcher__button is-active" id="button-visite" type="button" aria-pressed="true">
+                Visite
+            </button>
+            <button class="view-switcher__button" id="button-artistes" type="button" aria-pressed="false">
+                Artistes
+            </button>
+        </nav>
+
+        <div class="search-wrap" id="search-wrap" hidden>
+            <label class="search" for="search">
+                <span class="search__icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Rechercher</span>
+                <input id="search" type="search" autocomplete="off" placeholder="Rechercher un artiste…">
+            </label>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <section id="listeartistes" class="liste-artistes" aria-label="Liste des artistes"></section>
+        <section id="photocontainer" class="photo-grid" aria-label="Œuvres exposées"></section>
+    </main>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Œuvre agrandie">
+        <button class="lightbox__close" id="lightbox-close" type="button" aria-label="Fermer">Fermer</button>
+        <button class="lightbox__nav lightbox__nav--previous" id="lightbox-prev" type="button" aria-label="Œuvre précédente">‹</button>
+        <div class="lightbox__content">
+            <img class="lightbox__image" id="lightbox-image" alt="">
+            <div class="lightbox__details">
+                <p class="lightbox__artist" id="lightbox-artist"></p>
+                <p id="lightbox-technique"></p>
+                <p id="lightbox-size"></p>
+                <p id="lightbox-price"></p>
+            </div>
+        </div>
+        <button class="lightbox__nav lightbox__nav--next" id="lightbox-next" type="button" aria-label="Œuvre suivante">›</button>
+    </dialog>
 </body>
 </html>

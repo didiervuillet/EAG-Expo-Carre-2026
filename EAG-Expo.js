@@ -1,212 +1,237 @@
-const reponse2 = await fetch("Artistes/ListeArtistes.json");
-const Artiste = await reponse2.json();
-const BoutonArtistes=document.createElement("button");
-BoutonArtistes.addEventListener("click", function(){ListerArtistes(Artiste)});
-BoutonArtistes.innerText="Artistes";
-document.getElementById("container").appendChild(BoutonArtistes);
-
-const BoutonVisite=document.createElement("button");
-BoutonVisite.addEventListener("click", function(){Visite(Artiste)});
-BoutonVisite.innerText="Visite";
-document.getElementById("container").appendChild(BoutonVisite);
-
-
-
-function ListerArtistes(Artiste)
-{
-  // Efface l'écran avant d'afficher la liste
-  const photoContainer = document.getElementById("photocontainer"); 
-  photoContainer.innerHTML = ''; // Efface le contenu du conteneur
-
-  console.log(Artiste);
-  const artistesContainer = document.getElementById("listeartistes");
-        Artiste.forEach(artiste => {
-          const membreElement = document.createElement("artiste");
-          membreElement.setAttribute('class','artiste');
-          const membreArtiste = document.createElement("a");
-          membreArtiste.onclick = () => openWindowArtiste(artiste);
-          const nomArtiste = document.createElement("h4");
-          nomArtiste.innerText = artiste.PrenomArtiste+" "+artiste.NomArtiste;
-          membreArtiste.appendChild(nomArtiste);
-          membreElement.appendChild(membreArtiste);
-          artistesContainer.appendChild(membreElement);
-        
-        });
-}
-function GetArtisteByName(Name,Artiste){
-  if (!Array.isArray(Artiste)) {
-    throw new Error("Artistes doit être un tableau.");
-  }
-
-  // Trouver l'artiste dont le nom correspond
-  const artiste = Artiste.find(artiste => artiste.NomCompletArtiste === Name);
- console.log(artiste);
-  // Retourner l'artiste trouvé, ou null s'il n'est pas trouvé
-  return artiste;
-}
-
- 
-function afficheArtiste(nomcompletartiste)
-{console.log(nomcompletartiste);
-
-};
-
-function Visite(Artiste) 
-{
-  // Efface l'écran avant d'afficher les photos
-  const artistesContainer = document.getElementById("listeartistes"); 
-  artistesContainer.innerHTML = ''; // Efface le contenu du conteneur
-
-const apiKey = "b000733577cbe9e78d6a4112a411960c"; // Replace with your actual API key
-const userId = "201112550@N08"; // Replace with the Flickr user ID (find this on their profile page)
-
+const apiKey = "b000733577cbe9e78d6a4112a411960c";
+const userId = "201112550@N08";
 const apiEndpoint = "https://api.flickr.com/services/rest/";
 
-// Function to fetch photos
-async function fetchPhotos(userId) {
-  const perPage=250;
-  const url =`${apiEndpoint}?method=flickr.people.getPublicPhotos&api_key=${apiKey}&user_id=${userId}&extras=url_o,url_c,url_h&format=json&nojsoncallback=1&per_page=${perPage}`; // Inclure le paramètre extra=url_o
+const artistsContainer = document.getElementById("listeartistes");
+const photosContainer = document.getElementById("photocontainer");
+const status = document.getElementById("status");
+const searchWrap = document.getElementById("search-wrap");
+const searchInput = document.getElementById("search");
+const visitButton = document.getElementById("button-visite");
+const artistsButton = document.getElementById("button-artistes");
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = document.getElementById("lightbox-image");
 
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    console.log(data);
-    
-    if (data.photos.photo.length > 0) {
-      // Sort photos by title before returning
-      return data.photos.photo.sort((a, b) => a.title.localeCompare(b.title)).map((photo) => {
-        return {
-          id: photo.id,
-          title: photo.title,
-          nomcompletartiste:photo.title.split("_")[0],
-          titre : photo.title.split("_")[1],
-          technique: photo.title.split("_")[2],
-          taille: photo.title.split("_")[3],
-          prix : photo.title.split("_")[4],
-          url_c: photo.url_c,
-          url_h: photo.url_h, 
-          url_o: photo.url_o,
-          owner: userId ,
-         
-        };
-      });
-    } else {
-      console.error("No photos found for this user.");
-      return []; // Return an empty array if no photos are found
-    }
-  } catch (error) {
-    console.error("Error fetching photos:", error);
-    return []; // Return an empty array in case of an error
-  }
+let artists = [];
+let photos = [];
+let currentPhotoIndex = 0;
+let visiblePhotoIndices = [];
+
+async function loadArtists() {
+    const response = await fetch("Artistes/ListeArtistes.json");
+    if (!response.ok) throw new Error("Impossible de charger la liste des artistes.");
+    artists = await response.json();
 }
 
-// Example: Get photos for a specific user
-fetchPhotos(userId)
-  .then(photos => {
-    // Now you have an array of photo objects (in JSON format)
-    console.log(photos); // You can now use this data in your HTML
+function setActiveView(view) {
+    const isVisit = view === "visit";
+    visitButton.classList.toggle("is-active", isVisit);
+    artistsButton.classList.toggle("is-active", !isVisit);
+    visitButton.setAttribute("aria-pressed", String(isVisit));
+    artistsButton.setAttribute("aria-pressed", String(!isVisit));
+    searchWrap.hidden = isVisit;
+    searchInput.value = "";
+    photosContainer.hidden = !isVisit;
+    artistsContainer.hidden = isVisit;
+}
 
-    // Example: Display photos in HTML
-    // Récupération de l'élément du DOM qui accueillera les photos
-  const photoContainer = document.getElementById("photocontainer");
-  
-    photos.forEach(photo => {
-     console.log(photos.indexOf(photo));
-      const oeuvreElement = document.createElement("oeuvre");
-      oeuvreElement.setAttribute('class','oeuvre');
-      const photoElement = document.createElement("img");
-      // Utilisez l'opérateur ternaire pour choisir l'URL
-      photoElement.src = photo.url_c ? photo.url_c : photo.url_o;  // Affiche url_o si url_c est undefined
-      photoElement.alt = photo.title;
-      photoElement.onclick = () => openWindow(photos,photo); // Correctly pass 'photo'
-      photoElement.setAttribute('class','mediaImg');
-      const nomelement = document.createElement("h4");
-      nomelement.innerText = photo.nomcompletartiste;
-      const titreelement = document.createElement("h5");
-      titreelement.innerText = photo.titre;
-      const techniqueelement = document.createElement("h6");
-      techniqueelement.innerText = photo.technique;
-      const tailleelement = document.createElement("h6");
-      tailleelement.innerText = photo.taille;
-      const prixelement = document.createElement("h6");
-      prixelement.innerText = photo.prix;
-      oeuvreElement.appendChild(photoElement);
-      oeuvreElement.appendChild(nomelement);
-      oeuvreElement.appendChild(titreelement);
-      oeuvreElement.appendChild(techniqueelement);
-      oeuvreElement.appendChild(tailleelement);
-      oeuvreElement.appendChild(prixelement);
-      photoContainer.appendChild(oeuvreElement);
+function renderArtists(filter = "") {
+    photosContainer.hidden = true;
+    const normalizedFilter = filter.trim().toLocaleLowerCase("fr");
+    const filtered = artists.filter((artist) => {
+        const name = `${artist.PrenomArtiste} ${artist.NomArtiste}`.toLocaleLowerCase("fr");
+        return name.includes(normalizedFilter);
     });
 
-  })
-  .catch(error => {
-    console.error(error);
-  });
-}
-// Fonction pour récupérer l'URL de la photo
-async function getPhotoUrl(apiKey,photoId) {
-  const apiUrl = `https://api.flickr.com/services/rest/?method=flickr.photos.getSizes&api_key=${apiKey}&photo_id=${photoId}&format=json&nojsoncallback=1`;
-try {
-  const response = await fetch(apiUrl);
-  const data = await response.json();
+    artistsContainer.replaceChildren();
+    if (!filtered.length) {
+        artistsContainer.innerHTML = '<p class="empty-state">Aucun artiste ne correspond à cette recherche.</p>';
+        status.textContent = "0 artiste trouvé";
+        return;
+    }
 
-  // Trouvez la taille d'image originale (format 'o')
-  const originalUrl = data.sizes.size.find(size => size.label === 'Original').source;
-
-  // Affiche l'URL de la photo dans la console
-  console.log('URL de la photo originale :', originalUrl);
-  return originalUrl;
-  // Vous pouvez utiliser l'URL pour afficher l'image dans une balise <img>
-  // const imgElement = document.createElement('img');
-  // imgElement.src = originalUrl;
-  // document.body.appendChild(imgElement);
-} catch (error) {
-  console.error('Erreur lors de la récupération de l URL :', error);
-}
+    status.textContent = `${filtered.length} artiste${filtered.length > 1 ? "s" : ""}`;
+    filtered.forEach((artist) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "artiste";
+        const title = document.createElement("h2");
+        title.textContent = `${artist.PrenomArtiste} ${artist.NomArtiste}`;
+        card.appendChild(title);
+        card.addEventListener("click", () => showArtist(artist));
+        artistsContainer.appendChild(card);
+    });
 }
 
+function showArtist(artist) {
+    artistsContainer.replaceChildren();
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "view-switcher__button";
+    back.textContent = "← Tous les artistes";
+    back.addEventListener("click", () => renderArtists(searchInput.value));
+    artistsContainer.appendChild(back);
 
-async function openWindow(photos,photo) {
-  
-  let currentphotosIndex =photos.indexOf(photo);
-  
-  function Next(){
-    console.log(currentphotosIndex);
-    currentphotosIndex = (currentphotosIndex + 1) % photos.length; // Cycle through the array
-    newWindow.document.getElementById("nomartiste").innerHTML = photos[currentphotosIndex].nomcompletartiste;
-    newWindow.document.getElementById("titrephoto").innerHTML = photos[currentphotosIndex].titre;
-    newWindow.document.getElementById("photoImage").src = photos[currentPersonIndex].photo;
-  }
-  // Create the new window
-  const newWindow = window.open("", "zoomphoto", "width=500,height=500");
+    const profile = document.createElement("article");
+    profile.className = "empty-state";
+    const title = document.createElement("h2");
+    title.textContent = `${artist.PrenomArtiste} ${artist.NomArtiste}`;
+    profile.appendChild(title);
 
-    // Write the HTML content after the window is loaded
-    newWindow.document.write('<link rel="stylesheet" href="zoomphoto.css">'); 
-    newWindow.document.write(`
-       <div class="zoomoeuvre">
-         <div class="zoomimage">
-      
-           <img id="photoimage" src=${photos[currentphotosIndex].url_o} alt="${photos[currentphotosIndex].title}">
-        
-         </div>
-          <div class="textephoto">
-            <h4 id="nomartiste"> ${photos[currentphotosIndex].nomcompletartiste}</h4>
-            <h5 id="titrephoto"> ${photos[currentphotosIndex].titre}</h5>
-          </div>
-       </div>
-    `);
-  };
-  async function openWindowArtiste(artiste) {
-  
+    if (artist.Description) {
+        artist.Description.split(/\n{2,}/).forEach((paragraph) => {
+            const text = document.createElement("p");
+            text.textContent = paragraph.replace(/\n/g, " ");
+            profile.appendChild(text);
+        });
+    } else {
+        const text = document.createElement("p");
+        text.textContent = "Présentation bientôt disponible.";
+        profile.appendChild(text);
+    }
+    artistsContainer.appendChild(profile);
 
-    // Create the new window
-    const newWindow = window.open("", "zoomphoto", "width=500,height=500");
-      // Write the HTML content after the window is loaded
-      newWindow.document.write('<link rel="stylesheet" href="zoomartiste.css">'); 
-      newWindow.document.write(`
-        <H4>${artiste.PrenomArtiste+" "+artiste.NomArtiste}</H4>
-        <p>${artiste.Description.replace(/\n/g, '<br>')}</p> 
-     
-      `);
+    const artistName = artist.NomCompletArtiste || `${artist.PrenomArtiste} ${artist.NomArtiste}`;
+    const normalizedArtistName = artistName.trim().toLocaleLowerCase("fr");
+    const artistPhotoIndices = photos
+        .map((photo, index) => ({ photo, index }))
+        .filter(({ photo }) => photo.nomcompletartiste.trim().toLocaleLowerCase("fr") === normalizedArtistName)
+        .map(({ index }) => index);
+
+    photosContainer.hidden = false;
+    renderPhotos(artistPhotoIndices);
+}
+
+function parsePhotoTitle(title) {
+    const parts = title.split("_");
+    return {
+        nomcompletartiste: parts[0]?.trim() || "",
+        titre: parts[1]?.trim() || "Œuvre sans titre",
+        technique: parts[2]?.trim() || "",
+        taille: parts[3]?.trim() || "",
+        prix: parts[4]?.trim() || ""
     };
+}
+
+async function fetchPhotos() {
+    const params = new URLSearchParams({
+        method: "flickr.people.getPublicPhotos",
+        api_key: apiKey,
+        user_id: userId,
+        extras: "description,url_o,url_c,url_h",
+        format: "json",
+        nojsoncallback: "1",
+        per_page: "250"
+    });
+    const response = await fetch(`${apiEndpoint}?${params}`);
+    if (!response.ok) throw new Error("Impossible de charger les œuvres.");
+    const data = await response.json();
+    if (data.stat === "fail") throw new Error(data.message || "Impossible de charger les œuvres.");
+
+    photos = data.photos.photo
+        .map((photo) => {
+            const parsedTitle = parsePhotoTitle(photo.title);
+            const artistName = photo.description?._content?.trim();
+            return {
+                ...parsedTitle,
+                nomcompletartiste: artistName || parsedTitle.nomcompletartiste,
+                id: photo.id,
+                url_c: photo.url_c,
+                url_h: photo.url_h,
+                url_o: photo.url_o
+            };
+        })
+        .sort((a, b) => a.nomcompletartiste.localeCompare(b.nomcompletartiste, "fr") ||
+            a.titre.localeCompare(b.titre, "fr"));
+}
+
+function renderPhotos(photoIndices = photos.map((_, index) => index)) {
+    photosContainer.replaceChildren();
+    visiblePhotoIndices = photoIndices;
+    if (!photoIndices.length) {
+        photosContainer.innerHTML = '<p class="empty-state">Aucune œuvre disponible pour le moment.</p>';
+        status.textContent = "Aucune œuvre pour cet artiste";
+        return;
+    }
+
+    status.textContent = `${photoIndices.length} œuvre${photoIndices.length > 1 ? "s" : ""}`;
+    photoIndices.forEach((index) => {
+        const photo = photos[index];
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "oeuvre";
+        card.setAttribute("aria-label", `Afficher l’œuvre de ${photo.nomcompletartiste}`);
+
+        const image = document.createElement("img");
+        image.className = "mediaImg";
+        image.src = photo.url_c || photo.url_h || photo.url_o;
+        image.alt = photo.nomcompletartiste ? `Œuvre de ${photo.nomcompletartiste}` : "Œuvre exposée";
+        image.loading = "lazy";
+
+        const artist = document.createElement("p");
+        artist.className = "oeuvre__artist";
+        artist.textContent = photo.nomcompletartiste;
+
+        const meta = document.createElement("p");
+        meta.className = "oeuvre__meta";
+        meta.textContent = [photo.technique, photo.taille, photo.prix].filter(Boolean).join(" · ");
+
+        card.append(image, artist, meta);
+        card.addEventListener("click", () => openLightbox(index));
+        photosContainer.appendChild(card);
+    });
+}
+
+function openLightbox(index) {
+    currentPhotoIndex = (index + photos.length) % photos.length;
+    const photo = photos[currentPhotoIndex];
+    lightboxImage.src = photo.url_o || photo.url_h || photo.url_c;
+    lightboxImage.alt = photo.nomcompletartiste ? `Œuvre de ${photo.nomcompletartiste}` : "Œuvre exposée";
+    document.getElementById("lightbox-artist").textContent = photo.nomcompletartiste;
+    document.getElementById("lightbox-technique").textContent = photo.technique;
+    document.getElementById("lightbox-size").textContent = photo.taille;
+    document.getElementById("lightbox-price").textContent = photo.prix;
+    if (!lightbox.open) lightbox.showModal();
+}
+
+function moveLightbox(direction) {
+    const currentVisibleIndex = visiblePhotoIndices.indexOf(currentPhotoIndex);
+    const nextVisibleIndex = (currentVisibleIndex + direction + visiblePhotoIndices.length) % visiblePhotoIndices.length;
+    openLightbox(visiblePhotoIndices[nextVisibleIndex]);
+}
+
+visitButton.addEventListener("click", () => {
+    setActiveView("visit");
+    renderPhotos();
+});
+artistsButton.addEventListener("click", () => {
+    setActiveView("artists");
+    renderArtists(searchInput.value);
+});
+searchInput.addEventListener("input", () => renderArtists(searchInput.value));
+document.getElementById("lightbox-close").addEventListener("click", () => lightbox.close());
+document.getElementById("lightbox-prev").addEventListener("click", () => moveLightbox(-1));
+document.getElementById("lightbox-next").addEventListener("click", () => moveLightbox(1));
+lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+});
+document.addEventListener("keydown", (event) => {
+    if (!lightbox.open) return;
+    if (event.key === "ArrowLeft") moveLightbox(-1);
+    if (event.key === "ArrowRight") moveLightbox(1);
+});
+
+async function initialize() {
+    setActiveView("visit");
+    status.textContent = "Chargement des œuvres…";
+    try {
+        await Promise.all([loadArtists(), fetchPhotos()]);
+        renderPhotos();
+    } catch (error) {
+        console.error(error);
+        status.textContent = "";
+        photosContainer.innerHTML = '<p class="empty-state">Le contenu n’a pas pu être chargé. Vérifiez votre connexion puis rechargez la page.</p>';
+    }
+}
+
+initialize();
