@@ -33,6 +33,7 @@ function setActiveView(view) {
     searchInput.value = "";
     photosContainer.hidden = !isVisit;
     artistsContainer.hidden = isVisit;
+    if (isVisit) artistsContainer.replaceChildren();
 }
 
 function renderArtists(filter = "") {
